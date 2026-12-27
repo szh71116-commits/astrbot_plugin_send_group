@@ -1,0 +1,72 @@
+{
+  "delay": {
+    "type": "float",
+    "default": 1.5,
+    "description": "每条消息发送间隔(秒)，越大越稳定，建议1~3秒"
+  },
+  "max_concurrent": {
+    "type": "int",
+    "default": 1,
+    "description": "并发发送数，1=串行最稳定，3=同时发3个群"
+  },
+  "retry_times": {
+    "type": "int",
+    "default": 3,
+    "description": "发送失败重试次数"
+  },
+  "retry_delay": {
+    "type": "float",
+    "default": 3.0,
+    "description": "重试等待间隔(秒)"
+  },
+  "send_timeout": {
+    "type": "int",
+    "default": 60,
+    "description": "单次发送超时时间(秒)"
+  },
+  "auto_retry": {
+    "type": "bool",
+    "default": true,
+    "description": "是否开启自动重试"
+  },
+  "confirm_before_send": {
+    "type": "bool",
+    "default": false,
+    "description": "发送前是否预览确认，关闭后直接发送更便捷"
+  },
+  "show_group_name": {
+    "type": "bool",
+    "default": true,
+    "description": "发送结果是否显示群名"
+  },
+  "mode": {
+    "type": "string",
+    "default": "blacklist",
+    "description": "名单模式：blacklist=黑名单模式，whitelist=白名单模式"
+  },
+  "max_message_length": {
+    "type": "int",
+    "default": 5000,
+    "description": "消息最大长度(字符)，超长自动截断"
+  },
+  "anti_shield": {
+    "type": "bool",
+    "default": true,
+    "description": "防屏蔽：每条消息末尾追加随机后缀，防止被 QQ 屏蔽"
+  },
+  "anti_shield_len": {
+    "type": "int",
+    "default": 4,
+    "description": "防屏蔽后缀长度（字符数，默认 4）"
+  },
+  "anti_shield_type": {
+    "type": "string",
+    "default": "mixed",
+    "options": [
+      "mixed",
+      "digits",
+      "letters"
+    ],
+    "description": "防屏蔽后缀字符：mixed=小写字母+数字，digits=纯数字，letters=字母"
+  }
+}
