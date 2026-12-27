@@ -6,3 +6,5 @@ version: v2.3.1
 author: szh71116-commits
 repo: "https://github.com/szh71116-commits/astrbot_plugin_send_group"
 config: true
+support_platforms:
+  - aiocqhttp
