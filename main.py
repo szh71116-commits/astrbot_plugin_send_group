@@ -374,7 +374,7 @@ def _extract_media_from_chain(chain) -> tuple:
 # ======================================================================
 
 @register("astrbot_plugin_send_group", "szh71116-commits",
-          "群通知：向所有群/指定群推送文字、图片、视频、合并转发，支持黑白名单、并发、重试、随机后缀", "2.3.3")
+          "群通知：向所有群/指定群推送文字、图片、视频、合并转发，支持黑白名单、并发、重试、随机后缀", "2.3.4")
 class SendGroupPlugin(Star):
     def __init__(self, context: Context, config: dict = None):
         super().__init__(context)
@@ -390,16 +390,10 @@ class SendGroupPlugin(Star):
     # ==================================================================
 
     def _plugin_dir(self) -> str:
-        """数据目录：优先用 StarTools.get_data_dir()（data/plugin_data/<插件名>），失败才回退插件目录"""
-        try:
-            from astrbot.api.star import StarTools
-            d = str(StarTools.get_data_dir("astrbot_plugin_send_group"))
-        except Exception:
-            d = os.path.dirname(__file__)
-        try:
-            os.makedirs(d, exist_ok=True)
-        except Exception:
-            pass
+        """数据目录：data/plugin_data/<插件名>（StarTools.get_data_dir）"""
+        from astrbot.api.star import StarTools
+        d = str(StarTools.get_data_dir("astrbot_plugin_send_group"))
+        os.makedirs(d, exist_ok=True)
         return d
 
     def _config_path(self) -> str:
@@ -419,16 +413,7 @@ class SendGroupPlugin(Star):
     # ==================================================================
 
     def _init_data_files(self):
-        """确保数据文件存在；老版本放在插件目录的数据，首次自动迁移到数据目录"""
-        _old_dir = os.path.dirname(__file__)
-        for _fn in ("blacklist.json", "whitelist.json", "send_stats.json", "config.json"):
-            _new = os.path.join(self._plugin_dir(), _fn)
-            _old = os.path.join(_old_dir, _fn)
-            if not os.path.exists(_new) and os.path.exists(_old) and os.path.abspath(_old) != os.path.abspath(_new):
-                try:
-                    shutil.copy2(_old, _new)
-                except Exception:
-                    pass
+        """确保数据文件存在"""
         for path, default in [
             (self._blacklist_path(), []),
             (self._whitelist_path(), []),
@@ -1976,7 +1961,7 @@ class SendGroupPlugin(Star):
     async def help_cmd(self, event: AstrMessageEvent):
         """查看通知插件帮助"""
         lines = [
-            "📚 通知插件 v2.3.3 帮助",
+            "📚 通知插件 v2.3.4 帮助",
             "━━━━━━━━━━━━━━━━━━━━",
             "",
             "📤 发送消息",
