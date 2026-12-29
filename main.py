@@ -45,6 +45,7 @@ import asyncio
 import random, string
 import json
 import os
+import shutil
 import time
 from datetime import datetime
 from typing import List, Dict, Any, Set, Optional, Tuple
@@ -54,14 +55,11 @@ from astrbot.api.event import filter, AstrMessageEvent
 from astrbot.api.star import Context, Star, register
 from astrbot.api import logger
 
-# 写调试日志到文件
-import datetime as _dt
-_DEBUG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "send_group_debug.log")
 def _debug_log(msg: str):
+    """调试日志（走 logger.debug，不落文件）"""
     try:
-        with open(_DEBUG_FILE, "a", encoding="utf-8") as f:
-            f.write("[%s] %s\n" % (_dt.datetime.now().strftime("%H:%M:%S.%f"), msg))
-    except:
+        logger.debug(msg)
+    except Exception:
         pass
 
 # 尝试导入消息组件
@@ -375,8 +373,8 @@ def _extract_media_from_chain(chain) -> tuple:
 #  主插件类
 # ======================================================================
 
-@register("astrbot_plugin_send_group", "user",
-          "通知插件 v2.3 — 支持并发、重试、黑白名单、群名显示、文字+多图混合顺序、视频/语音通知、转发聊天记录", "2.3.2")
+@register("astrbot_plugin_send_group", "szh71116-commits",
+          "群通知：向所有群/指定群推送文字、图片、视频、合并转发，支持黑白名单、并发、重试、随机后缀", "2.3.2")
 class SendGroupPlugin(Star):
     def __init__(self, context: Context, config: dict = None):
         super().__init__(context)
@@ -392,7 +390,17 @@ class SendGroupPlugin(Star):
     # ==================================================================
 
     def _plugin_dir(self) -> str:
-        return os.path.dirname(__file__)
+        """数据目录：优先用 StarTools.get_data_dir()（data/plugin_data/<插件名>），失败才回退插件目录"""
+        try:
+            from astrbot.api.star import StarTools
+            d = str(StarTools.get_data_dir("astrbot_plugin_send_group"))
+        except Exception:
+            d = os.path.dirname(__file__)
+        try:
+            os.makedirs(d, exist_ok=True)
+        except Exception:
+            pass
+        return d
 
     def _config_path(self) -> str:
         return os.path.join(self._plugin_dir(), "config.json")
@@ -411,7 +419,16 @@ class SendGroupPlugin(Star):
     # ==================================================================
 
     def _init_data_files(self):
-        """确保数据文件存在"""
+        """确保数据文件存在；老版本放在插件目录的数据，首次自动迁移到数据目录"""
+        _old_dir = os.path.dirname(__file__)
+        for _fn in ("blacklist.json", "whitelist.json", "send_stats.json", "config.json"):
+            _new = os.path.join(self._plugin_dir(), _fn)
+            _old = os.path.join(_old_dir, _fn)
+            if not os.path.exists(_new) and os.path.exists(_old) and os.path.abspath(_old) != os.path.abspath(_new):
+                try:
+                    shutil.copy2(_old, _new)
+                except Exception:
+                    pass
         for path, default in [
             (self._blacklist_path(), []),
             (self._whitelist_path(), []),
