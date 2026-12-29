@@ -1,18 +1,18 @@
 """
-群发插件 v2.3.0
+通知插件 v2.3.0
 ================
-支持：指定群发送、全群群发、黑/白名单、并发发送、自动重试、群名显示
+支持：指定通知送、全群通知、黑/白名单、并发发送、自动重试、群名显示
 
-【v2.3.0 新增】支持视频/语音群发
-  现在群发或发送到指定群时，附带视频或语音消息也能正常转发。
+【v2.3.0 新增】支持视频/语音通知
+  现在通知或发送到指定群时，附带视频或语音消息也能正常转发。
   提示语会根据内容显示「🎬含视频」或「📷含图片」。
 
 【v2.2.0 新增】支持转发聊天记录（Forward/Nodes）
-  现在群发或发送到指定群时，附带合并转发消息（聊天记录）也能正常转发。
+  现在通知或发送到指定群时，附带合并转发消息（聊天记录）也能正常转发。
 
 【v2.1.0 新增】文字+多图混合保留顺序
-  现在群发时，文字和多张图片会按照你在消息中发送的原始顺序排列。
-  例如：文字A + 图片1 + 文字B + 图片2 → 群发出也是文字A 图片1 文字B 图片2
+  现在通知时，文字和多张图片会按照你在消息中发送的原始顺序排列。
+  例如：文字A + 图片1 + 文字B + 图片2 → 通知出也是文字A 图片1 文字B 图片2
 
 【v2.2.0 修复】
   • fallback降级时重复调用，浪费性能
@@ -20,12 +20,12 @@
 
 【v2.1.0 修复】
   • 关键词筛选时关键词字串不会泄露到消息内容中
-  • 支持纯图片群发（群发 + 无文字 + 仅图片）
+  • 支持纯图片通知（通知 + 无文字 + 仅图片）
   • 消息链为None时不会崩溃
 
 命令列表：
   • 发送群 <群号...> <消息>     — 发送到指定群（支持多个群号 + 图片）
-  • 群发 <消息>                  — 发送到所有群（自动跳过黑名单/白名单）
+  • 通知 <消息>                  — 发送到所有群（自动跳过黑名单/白名单）
   • 停止发送                     — 取消当前发送任务
   • 屏蔽群 <群号...>             — 加入黑名单
   • 解除屏蔽群 <群号...>         — 移出黑名单
@@ -35,8 +35,8 @@
   • 查看白名单                   — 查看白名单
   • 添加白名单 <群号...>         — 添加白名单
   • 移除白名单 <群号...>         — 移除白名单
-  • 群发设置 [参数] [值]         — 查看/修改配置
-  • 群发预览 [关键词:xxx]        — 预览将要发送的群列表
+  • 通知设置 [参数] [值]         — 查看/修改配置
+  • 通知预览 [关键词:xxx]        — 预览将要发送的群列表
   • 发送统计                     — 查看发送统计
 """
 
@@ -376,7 +376,7 @@ def _extract_media_from_chain(chain) -> tuple:
 # ======================================================================
 
 @register("astrbot_plugin_send_group", "user",
-          "群发插件 v2.3 — 支持并发、重试、黑白名单、群名显示、文字+多图混合顺序、视频/语音群发、转发聊天记录", "2.3.1")
+          "通知插件 v2.3 — 支持并发、重试、黑白名单、群名显示、文字+多图混合顺序、视频/语音通知、转发聊天记录", "2.3.2")
 class SendGroupPlugin(Star):
     def __init__(self, context: Context, config: dict = None):
         super().__init__(context)
@@ -554,8 +554,8 @@ class SendGroupPlugin(Star):
     #  遍历消息链，按用户在消息中发送的顺序提取文字和图片，
     #  自动去掉命令前缀，实现文字+多图混合排列。
     #
-    #  例如用户发送：群发 通知：+ 图片1 + 明天开会 + 图片2
-    #  群发出：通知： [CQ:image] 明天开会 [CQ:image]
+    #  例如用户发送：通知 通知：+ 图片1 + 明天开会 + 图片2
+    #  通知出：通知： [CQ:image] 明天开会 [CQ:image]
     # ==================================================================
 
     def _build_preserved_message(self, event: AstrMessageEvent,
@@ -563,12 +563,12 @@ class SendGroupPlugin(Star):
         """【v2.1.0】保留原始顺序构建消息
 
         遍历消息链，按原始顺序提取文字和图片组件。
-        自动去掉命令前缀（如"群发"、"发送群"等）。
+        自动去掉命令前缀（如"通知"、"发送群"等）。
         支持文字与多张图片按发送顺序混合排列。
 
         参数:
             event: 消息事件
-            command: 命令前缀（如"群发"），用于从文本中剥离
+            command: 命令前缀（如"通知"），用于从文本中剥离
 
         返回:
             (完整消息字符串, 是否包含图片)
@@ -590,8 +590,9 @@ class SendGroupPlugin(Star):
                         continue
                     text = str(text)
                     # 去掉开头可能的唤醒词（如 & / @等）和指令前缀
+                    cmd_pat = re.escape(command) + (r"|群发" if command == "通知" else "")
                     text = re.sub(
-                        r"^[&/＠@]?\s*" + re.escape(command) + r"\s*",
+                        r"^[&/＠@]?\s*(?:" + cmd_pat + r")\s*",
                         "",
                         text,
                     )
@@ -986,7 +987,7 @@ class SendGroupPlugin(Star):
 
         for gid in group_ids:
             if self._cancel_flags.get(session_id, False):
-                logger.info(f"用户 {session_id} 取消了群发")
+                logger.info(f"用户 {session_id} 取消了通知")
                 break
 
             try:
@@ -1112,9 +1113,9 @@ class SendGroupPlugin(Star):
         if not match:
             yield event.plain_result(
                 "❌ 格式错误！\n正确格式：发送群 <群号> <消息>\n"
-                "示例：发送群 123456789 大家好\n"
+                "示例：发送群 961487518 大家好\n"
                 "多个群号用空格分隔：发送群 111 222 我是消息\n"
-                "一键群发全群：群发 <消息>"
+                "一键通知全群：通知 <消息>"
             )
             return
 
@@ -1170,7 +1171,7 @@ class SendGroupPlugin(Star):
 
         hint = " 📷含图片" if has_image else " 🎬含视频" if has_video else ""
         yield event.plain_result(
-            f"🔄 正在向 {len(group_ids)} 个群发送消息{hint}...\n"
+            f"🔄 正在向 {len(group_ids)} 个通知送消息{hint}...\n"
             f"💡 如需中途停止请发送：停止发送"
         )
 
@@ -1191,18 +1192,18 @@ class SendGroupPlugin(Star):
         )
 
     # ==================================================================
-    #  命令：群发（全群）【v2.1.0 关键升级】
+    #  命令：通知（全群）【v2.1.0 关键升级】
     # ==================================================================
     #  支持：
     #  1. 文字+多图按发送顺序混合排列（无关键词时）
     #  2. 关键词筛选时用传统方式，避免关键词泄露
-    #  3. 纯图片群发（群发 + 无文字 + 仅图片）
+    #  3. 纯图片通知（通知 + 无文字 + 仅图片）
     # ==================================================================
 
-    @filter.command("群发")
+    @filter.command("通知", alias={"群发"})
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def send_all_groups(self, event: AstrMessageEvent):
-        """一键群发到所有群。格式: 群发 <消息> [+多图] [关键词:xxx]
+        """一键通知到所有群。格式: 通知 <消息> [+多图] [关键词:xxx]
 
         v2.1.0: 文字+多图按发送顺序混合排列。
         """
@@ -1217,18 +1218,18 @@ class SendGroupPlugin(Star):
             keyword = kw_match.group(1).strip()
             text = text[: kw_match.start()]
 
-        # 检查命令格式（支持纯图片群发：群发 + 无文字 + 仅图片）
+        # 检查命令格式（支持纯图片通知：通知 + 无文字 + 仅图片）
         # 使用 re.DOTALL 让 . 也能匹配换行符，支持多行消息
-        match = re.match(r"^群发(\s+[\s\S]*)?$", text)
+        match = re.match(r"^(?:通知|群发)(\s+[\s\S]*)?$", text)
         if not match:
             hint = ""
             if keyword and not match:
                 hint = "\n💡 你使用了关键词筛选但没有消息内容"
             yield event.plain_result(
-                "❌ 格式错误！\n正确格式：群发 <消息>\n"
-                "示例：群发 大家好，这是群发消息\n"
+                "❌ 格式错误！\n正确格式：通知 <消息>\n"
+                "示例：通知 大家好，这是通知消息\n"
                 "支持同时发送多张图片，文字和图片按顺序排列\n"
-                "支持按关键词筛选群：群发 消息 关键词:测试"
+                "支持按关键词筛选群：通知 消息 关键词:测试"
                 f"{hint}"
             )
             return
@@ -1238,19 +1239,19 @@ class SendGroupPlugin(Star):
         # === v2.1.0: 保留顺序构建消息 ===
         if keyword:
             # 【修复】有关键词筛选时，用传统方式构建消息
-            # 否则关键词字串"关键词:xxx"会泄露到群发消息内容中
+            # 否则关键词字串"关键词:xxx"会泄露到通知消息内容中
             full_msg = self._build_full_message(event, text_msg)
             _debug_log(f"group_all[with keyword]: text_msg='{text_msg}', full_msg='{full_msg}'")
             has_image = bool(full_msg and "[CQ:image" in full_msg)
             has_video = bool(full_msg and "[CQ:video" in full_msg)
         else:
             # 无关键词时，遍历消息链保留原始顺序（文字+多图混合排列）
-            full_msg, has_image, has_video = self._build_preserved_message(event, "群发")
+            full_msg, has_image, has_video = self._build_preserved_message(event, "通知")
             _debug_log(f"group_all[no keyword]: full_msg='{full_msg}', has_image={has_image}, has_video={has_video}")
 
         if not full_msg:
             yield event.plain_result(
-                "❌ 未找到要发送的消息内容或图片！\n正确格式：群发 <消息>"
+                "❌ 未找到要发送的消息内容或图片！\n正确格式：通知 <消息>"
             )
             return
 
@@ -1311,7 +1312,7 @@ class SendGroupPlugin(Star):
             self._confirm_flags[session_id] = None
 
             preview_lines = [
-                f"📋 即将向以下 {len(group_ids)} 个群发送消息："
+                f"📋 即将向以下 {len(group_ids)} 个通知送消息："
             ]
             show_count = min(20, len(group_ids))
             for i, gid in enumerate(group_ids[:show_count]):
@@ -1351,7 +1352,7 @@ class SendGroupPlugin(Star):
         kw_hint = f" [关键词:{keyword}]" if keyword else ""
         yield event.plain_result(
             f"🔄 共读取到 {len(groups)} 个群，跳过 {skip_count} 个\n"
-            f"📨 即将向 {len(group_ids)} 个群发送消息{hint}{kw_hint}...\n"
+            f"📨 即将向 {len(group_ids)} 个通知送消息{hint}{kw_hint}...\n"
             f"💡 如需中途停止请发送：停止发送"
         )
 
@@ -1411,10 +1412,10 @@ class SendGroupPlugin(Star):
     @filter.command("确认发送")
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def confirm_send(self, event: AstrMessageEvent):
-        """确认进行群发"""
+        """确认进行通知"""
         session_id = self._get_session_id(event)
         if session_id not in self._confirm_flags or self._confirm_flags[session_id] is not None:
-            yield event.plain_result("❌ 当前没有待确认的群发操作。")
+            yield event.plain_result("❌ 当前没有待确认的通知操作。")
             return
         self._confirm_flags[session_id] = True
         yield event.plain_result("✅ 已确认，开始发送...")
@@ -1422,7 +1423,7 @@ class SendGroupPlugin(Star):
     @filter.command("取消发送")
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def cancel_confirm(self, event: AstrMessageEvent):
-        """取消群发（确认阶段或发送中）"""
+        """取消通知（确认阶段或发送中）"""
         session_id = self._get_session_id(event)
 
         if session_id in self._confirm_flags and self._confirm_flags[session_id] is None:
@@ -1438,13 +1439,13 @@ class SendGroupPlugin(Star):
         yield event.plain_result("❌ 当前没有待取消的操作。")
 
     # ==================================================================
-    #  命令：群发预览
+    #  命令：通知预览
     # ==================================================================
 
-    @filter.command("群发预览")
+    @filter.command("通知预览", alias={"群发预览"})
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def preview_send(self, event: AstrMessageEvent):
-        """预览群发目标群列表"""
+        """预览通知目标群列表"""
         text = event.get_message_str().strip()
 
         keyword = None
@@ -1453,7 +1454,7 @@ class SendGroupPlugin(Star):
             keyword = kw_match.group(1).strip()
             text = text[: kw_match.start()]
 
-        msg_match = re.match(r"^群发预览\s*([\s\S]*)$", text)
+        msg_match = re.match(r"^(?:通知预览|群发预览)\s*([\s\S]*)$", text)
         msg_content = msg_match.group(1).strip() if msg_match else ""
 
         try:
@@ -1496,7 +1497,7 @@ class SendGroupPlugin(Star):
         kw_hint = f"（关键词: {keyword}）" if keyword else ""
 
         lines = [
-            f"📋 群发预览 {kw_hint}".strip(),
+            f"📋 通知预览 {kw_hint}".strip(),
             f"📊 符合条件的群: {len(target_list)} 个"
             f"（已跳过 {skipped} 个）[{mode_name}模式]",
             "",
@@ -1518,7 +1519,7 @@ class SendGroupPlugin(Star):
                 )
 
         lines.append("")
-        lines.append("💡 确认后使用「群发 <消息>」发送")
+        lines.append("💡 确认后使用「通知 <消息>」发送")
         yield event.plain_result("\n".join(lines))
 
     # ==================================================================
@@ -1528,7 +1529,7 @@ class SendGroupPlugin(Star):
     @filter.command("停止发送")
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def stop_sending(self, event: AstrMessageEvent):
-        """停止正在进行的群发任务（确认阶段或发送中均有效）"""
+        """停止正在进行的通知任务（确认阶段或发送中均有效）"""
         session_id = self._get_session_id(event)
 
         # 确认阶段：直接取消
@@ -1543,7 +1544,7 @@ class SendGroupPlugin(Star):
             yield event.plain_result("⏹️ 正在停止发送...")
             return
 
-        yield event.plain_result("❌ 当前没有正在进行的群发任务。")
+        yield event.plain_result("❌ 当前没有正在进行的通知任务。")
 
     # ==================================================================
     #  命令：屏蔽群
@@ -1562,7 +1563,7 @@ class SendGroupPlugin(Star):
         if not match:
             yield event.plain_result(
                 "❌ 格式错误！\n正确格式：屏蔽群 <群号>\n"
-                "示例：屏蔽群 123456789\n"
+                "示例：屏蔽群 766637223\n"
                 "可同时屏蔽多个：屏蔽群 123456 789012"
             )
             return
@@ -1610,7 +1611,7 @@ class SendGroupPlugin(Star):
         if not match:
             yield event.plain_result(
                 "❌ 格式错误！\n正确格式：解除屏蔽群 <群号>\n"
-                "示例：解除屏蔽群 123456789\n"
+                "示例：解除屏蔽群 766637223\n"
                 "可同时解除多个：解除屏蔽群 123456 789012"
             )
             return
@@ -1683,7 +1684,7 @@ class SendGroupPlugin(Star):
         if self._save_config():
             yield event.plain_result(
                 "✅ 已切换到 **白名单模式**！\n"
-                "💡 只有白名单中的群才会收到群发消息。\n"
+                "💡 只有白名单中的群才会收到通知消息。\n"
                 "使用「添加白名单 <群号>」添加群。\n"
                 "使用「查看白名单」查看当前白名单。"
             )
@@ -1698,7 +1699,7 @@ class SendGroupPlugin(Star):
         if self._save_config():
             yield event.plain_result(
                 "✅ 已切换到 **黑名单模式**！\n"
-                "💡 屏蔽列表中的群不会收到群发消息。\n"
+                "💡 屏蔽列表中的群不会收到通知消息。\n"
                 "使用「屏蔽群 <群号>」屏蔽群。\n"
                 "使用「查看屏蔽列表」查看当前屏蔽列表。"
             )
@@ -1821,32 +1822,32 @@ class SendGroupPlugin(Star):
             yield event.plain_result("❌ 保存白名单失败。")
 
     # ==================================================================
-    #  命令：群发设置
+    #  命令：通知设置
     # ==================================================================
 
-    @filter.command("群发设置")
+    @filter.command("通知设置", alias={"群发设置"})
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def show_config(self, event: AstrMessageEvent):
-        """查看/修改群发设置。格式: 群发设置 [参数] [值]"""
+        """查看/修改通知设置。格式: 通知设置 [参数] [值]"""
         text = event.get_message_str().strip()
 
-        if text.strip() == "群发设置":
-            lines = ["📋 当前群发设置：", ""]
+        if text.strip() in ("通知设置", "群发设置"):
+            lines = ["📋 当前通知设置：", ""]
             for key, val in self.cfg.items():
                 lines.append(f"  \u2022 {key} = {val}")
             lines.append("")
-            lines.append("💡 修改设置：群发设置 <参数名> <值>")
-            lines.append("💡 示例：群发设置 delay 0.5")
-            lines.append("💡 示例：群发设置 max_concurrent 3")
-            lines.append("💡 示例：群发设置 auto_retry true")
+            lines.append("💡 修改设置：通知设置 <参数名> <值>")
+            lines.append("💡 示例：通知设置 delay 0.5")
+            lines.append("💡 示例：通知设置 max_concurrent 3")
+            lines.append("💡 示例：通知设置 auto_retry true")
             yield event.plain_result("\n".join(lines))
             return
 
-        match = re.match(r"^群发设置\s+(\S+)\s+(.+)$", text)
+        match = re.match(r"^(?:通知设置|群发设置)\s+(\S+)\s+(.+)$", text)
         if not match:
             yield event.plain_result(
-                "❌ 格式错误！\n正确格式：群发设置 <参数名> <值>\n"
-                "使用「群发设置」查看所有可配置项"
+                "❌ 格式错误！\n正确格式：通知设置 <参数名> <值>\n"
+                "使用「通知设置」查看所有可配置项"
             )
             return
 
@@ -1926,7 +1927,7 @@ class SendGroupPlugin(Star):
         """查看发送统计"""
         stats = self._load_stats()
         lines = [
-            "📊 群发统计报告",
+            "📊 通知统计报告",
             f"━━━━━━━━━━━━━━━━━━",
             f"📨 总发送次数: {stats.total_sent} 次",
             f"✅ 成功: {stats.total_success}",
@@ -1950,30 +1951,30 @@ class SendGroupPlugin(Star):
         yield event.plain_result("✅ 发送统计已重置。")
 
     # ==================================================================
-    #  命令：群发帮助
+    #  命令：通知帮助
     # ==================================================================
 
-    @filter.command("群发帮助")
+    @filter.command("通知帮助", alias={"群发帮助"})
     @filter.permission_type(filter.PermissionType.ADMIN)
     async def help_cmd(self, event: AstrMessageEvent):
-        """查看群发插件帮助"""
+        """查看通知插件帮助"""
         lines = [
-            "📚 群发插件 v2.3.1 帮助",
+            "📚 通知插件 v2.3.2 帮助",
             "━━━━━━━━━━━━━━━━━━━━",
             "",
             "📤 发送消息",
-            "  \u2022 群发 <消息> [+多图]             \u2014 全群群发（文字+多图按顺序混合）",
+            "  \u2022 通知 <消息> [+多图]             \u2014 全群通知（文字+多图按顺序混合）",
             "  \u2022 发送群 <群号...> <消息>         \u2014 发送到指定群",
-            "  \u2022 群发预览 [关键词:xxx]           \u2014 预览发送目标",
+            "  \u2022 通知预览 [关键词:xxx]           \u2014 预览发送目标",
             "",
             "📷 多图混合（v2.1.0 新特性）",
             "  \u2022 文字和多张图片按发送顺序排列",
             "  \u2022 例如：文字A + 图片1 + 文字B + 图片2",
-            "  \u2192 群发出去也是：文字A 图片1 文字B 图片2",
+            "  \u2192 通知出去也是：文字A 图片1 文字B 图片2",
             "",
             "💬 转发聊天记录（v2.2.0 新特性）",
             "  \u2022 支持附带合并转发消息一起发送",
-            "  \u2022 群发 / 发送群 后面直接带上合并转发即可",
+            "  \u2022 通知 / 发送群 后面直接带上合并转发即可",
             "",
             "⏹️ 发送控制",
             "  \u2022 确认发送 / 取消发送              \u2014 确认/取消阶段",
@@ -1986,9 +1987,9 @@ class SendGroupPlugin(Star):
             "  \u2022 查看屏蔽列表 / 查看白名单        \u2014 查看列表",
             "",
             "⚙️ 设置",
-            "  \u2022 群发设置                         \u2014 查看/修改配置",
+            "  \u2022 通知设置                         \u2014 查看/修改配置",
             "  \u2022 发送统计                         \u2014 查看统计数据",
             "",
-            "💡 支持关键词筛选：群发 消息 关键词:测试",
+            "💡 支持关键词筛选：通知 消息 关键词:测试",
         ]
         yield event.plain_result("\n".join(lines))
