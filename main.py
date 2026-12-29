@@ -374,7 +374,7 @@ def _extract_media_from_chain(chain) -> tuple:
 # ======================================================================
 
 @register("astrbot_plugin_send_group", "szh71116-commits",
-          "群通知：向所有群/指定群推送文字、图片、视频、合并转发，支持黑白名单、并发、重试、随机后缀", "2.3.2")
+          "群通知：向所有群/指定群推送文字、图片、视频、合并转发，支持黑白名单、并发、重试、随机后缀", "2.3.3")
 class SendGroupPlugin(Star):
     def __init__(self, context: Context, config: dict = None):
         super().__init__(context)
@@ -1976,7 +1976,7 @@ class SendGroupPlugin(Star):
     async def help_cmd(self, event: AstrMessageEvent):
         """查看通知插件帮助"""
         lines = [
-            "📚 通知插件 v2.3.2 帮助",
+            "📚 通知插件 v2.3.3 帮助",
             "━━━━━━━━━━━━━━━━━━━━",
             "",
             "📤 发送消息",
