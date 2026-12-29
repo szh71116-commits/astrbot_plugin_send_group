@@ -52,12 +52,12 @@
   "anti_shield": {
     "type": "bool",
     "default": true,
-    "description": "防屏蔽：每条消息末尾追加随机后缀，防止被 QQ 屏蔽"
+    "description": "随机后缀：每条消息末尾追加随机字符（减少重复消息被折叠）"
   },
   "anti_shield_len": {
     "type": "int",
     "default": 4,
-    "description": "防屏蔽后缀长度（字符数，默认 4）"
+    "description": "随机后缀长度（字符数，默认 4）"
   },
   "anti_shield_type": {
     "type": "string",
@@ -67,6 +67,6 @@
       "digits",
       "letters"
     ],
-    "description": "防屏蔽后缀字符：mixed=小写字母+数字，digits=纯数字，letters=字母"
+    "description": "随机后缀字符：mixed=小写字母+数字，digits=纯数字，letters=字母"
   }
 }
