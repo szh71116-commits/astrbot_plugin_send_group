@@ -2,7 +2,7 @@ name: astrbot_plugin_send_group
 display_name: 群通知
 desc: 管理员用的群通知：一键向所有群或指定群推送文字/图片/视频/合并转发，支持黑/白名单、并发、重试、发送统计、随机后缀（可配置）；仅支持 OneBot v11 接口
 short_desc: 管理员群消息通知（OneBot v11）
-version: v2.3.3
+version: v2.3.4
 author: szh71116-commits
 repo: "https://github.com/szh71116-commits/astrbot_plugin_send_group"
 config: true
